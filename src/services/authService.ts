@@ -1,5 +1,5 @@
 import * as bcrypt from 'bcryptjs';
-import { getRepository } from 'typeorm';
+import { AppDataSource } from '../entities'
 import { privateKey, publicKey } from '../constants/rsaKeyPair';
 import { User } from '../entities/User';
 const crypto = require('crypto');
@@ -8,7 +8,7 @@ const saltRounds = 10;
 
 // 注册函数
 export const register = async (username: string, password: string) => {
-  const userRepository = getRepository(User);
+  const userRepository = AppDataSource.getRepository(User);
   const existingUser = await userRepository.findOne({ where: { username } });
 
   if (existingUser) {
@@ -34,7 +34,7 @@ export const login = async (
   system_sn: string,
   device_uuid: string
 ) => {
-  const userRepository = getRepository(User);
+  const userRepository = AppDataSource.getRepository(User);
   const user = await userRepository.findOne({
     where: {
       username,
@@ -66,7 +66,7 @@ export const login = async (
     if (user.devices.length >= 2) {
       throw new Error('设备数量超过限制，请联系管理员');
     }
-    const deviceRepository = getRepository('Device');
+    const deviceRepository = AppDataSource.getRepository('Device');
     const newDevice = deviceRepository.create({
       bios_sn,
       system_sn,
@@ -77,7 +77,7 @@ export const login = async (
     await deviceRepository.save(newDevice);
   } else {
     // 设备已存在，更新最后登录时间
-    const deviceRepository = getRepository('Device');
+    const deviceRepository = AppDataSource.getRepository('Device');
     if (existingDevice) {
       existingDevice.last_login_time = new Date(); // 更新最后登录时间
       await deviceRepository.save(existingDevice);
@@ -166,7 +166,7 @@ fgvwib0QwNj9fDik6dLr3UY=
   }
 
   // 检查设备是否存在
-  const userRepository = getRepository(User);
+  const userRepository = AppDataSource.getRepository(User);
   const user = await userRepository.findOne({
     where: {
       username: data.username,
@@ -236,7 +236,7 @@ export async function logout(payload: string) {
   }
 
   // 检查设备是否存在
-  const userRepository = getRepository(User);
+  const userRepository = AppDataSource.getRepository(User);
   const user = await userRepository.findOne({
     where: {
       username: data.username,
@@ -253,7 +253,7 @@ export async function logout(payload: string) {
   }
 
   // 删除设备
-  const deviceRepository = getRepository('Device');
+  const deviceRepository = AppDataSource.getRepository('Device');
   const device = user.devices.find(
     (device) =>
       device.bios_sn === data.bios_sn &&
