@@ -62,8 +62,8 @@ export const login = async (
 
   if (!existingDevice) {
     // 设备不存在，注册设备
-    // 先判断devices数量，如果超过2个，返回报错，不允许绑定
-    if (user.devices.length >= 2) {
+    // 先判断devices数量，如果超过1个，返回报错，不允许绑定
+    if (user.devices.length >= 1) {
       throw new Error('设备数量超过限制，请联系管理员');
     }
     const deviceRepository = AppDataSource.getRepository('Device');
