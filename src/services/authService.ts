@@ -1,7 +1,8 @@
 import * as bcrypt from 'bcryptjs';
 import { AppDataSource } from '../entities'
-import { privateKey, publicKey } from '../constants/rsaKeyPair';
+import { privateKeyB, publicKeyB } from '../constants/rsaKeyPairB';
 import { User } from '../entities/User';
+import { v4 as uuidv4 } from 'uuid';
 const crypto = require('crypto');
 
 const saltRounds = 10;
@@ -17,7 +18,7 @@ export const register = async (username: string, password: string) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, saltRounds);
-  const newUser = userRepository.create({ username, password: hashedPassword });
+  const newUser = userRepository.create({ username, password: hashedPassword, user_id: `u_${uuidv4()}` });
   await userRepository.save(newUser);
 
   return {
@@ -78,10 +79,10 @@ export const login = async (
   } else {
     // 设备已存在，更新最后登录时间
     const deviceRepository = AppDataSource.getRepository('Device');
-    if (existingDevice) {
-      existingDevice.last_login_time = new Date(); // 更新最后登录时间
-      await deviceRepository.save(existingDevice);
-    }
+    // if (existingDevice) {
+    //   existingDevice.last_login_time = new Date(); // 更新最后登录时间
+    //   await deviceRepository.save(existingDevice);
+    // }
   }
 
   const payload = {
@@ -96,7 +97,7 @@ export const login = async (
   // 使用公钥加密
   const encrypted = crypto.publicEncrypt(
     {
-      key: publicKey,
+      key: publicKeyB,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
     },
     Buffer.from(JSON.stringify(payload))
@@ -108,7 +109,7 @@ export const login = async (
 };
 
 export async function checkStatus(payload: string) {
-  const privateKey = `-----BEGIN PRIVATE KEY-----
+  const privateKeyB = `-----BEGIN PRIVATE KEY-----
 MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDKCf/1TDCuj3IB
 y9LT4K+zNLfbJ4bkpqKQtVi4HhpNocjgLK481RBSJMPJTLTEeSpMHIpAAs2Uwy5Z
 P3WBxDcrXnJDXsxgBRLxMgGUmBRdE+nLUskIW6mClDh7SRFcpXHMwno2aqC23ydi
@@ -139,7 +140,7 @@ fgvwib0QwNj9fDik6dLr3UY=
   // 使用私钥解密
   const decrypted = crypto.privateDecrypt(
     {
-      key: privateKey,
+      key: privateKeyB,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
     },
     Buffer.from(payload, 'base64')
@@ -194,7 +195,7 @@ fgvwib0QwNj9fDik6dLr3UY=
   // 使用公钥加密
   const encrypted = crypto.publicEncrypt(
     {
-      key: publicKey,
+      key: publicKeyB,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
     },
     Buffer.from(JSON.stringify(newPayload))
@@ -209,7 +210,7 @@ export async function logout(payload: string) {
   // 使用私钥解密
   const decrypted = crypto.privateDecrypt(
     {
-      key: privateKey,
+      key: privateKeyB,
       padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
     },
     Buffer.from(payload, 'base64')

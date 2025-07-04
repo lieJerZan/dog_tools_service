@@ -6,8 +6,11 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  OneToMany,
+  JoinColumn
 } from 'typeorm';
 import { User } from './User';
+import { Token } from './Token';
 
 @Entity()
 export class Device {
@@ -23,14 +26,12 @@ export class Device {
   @Column({ unique: true })
   device_uuid: string;
 
-  @Column({
-    type: 'timestamp',
-    nullable: true,
-  })
-  last_login_time?: Date;
-
   @ManyToOne(() => User, (user) => user.devices)
+  @JoinColumn({ name: 'userId' }) // 👈 明确指定外键字段名
   user: User;
+
+  @OneToMany(() => Token, (token) => token.device)
+  tokens: Token[];
 
   @CreateDateColumn({ type: 'timestamp' })
   create_time?: Date;

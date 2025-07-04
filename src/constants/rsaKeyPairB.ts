@@ -1,4 +1,4 @@
-export const privateKey = `-----BEGIN PRIVATE KEY-----
+export const privateKeyB = `-----BEGIN PRIVATE KEY-----
 MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDKCf/1TDCuj3IB
 y9LT4K+zNLfbJ4bkpqKQtVi4HhpNocjgLK481RBSJMPJTLTEeSpMHIpAAs2Uwy5Z
 P3WBxDcrXnJDXsxgBRLxMgGUmBRdE+nLUskIW6mClDh7SRFcpXHMwno2aqC23ydi
@@ -27,7 +27,7 @@ QaZQZI7fJtcINkKuTH5c5zCAX7Ocy5t8XGkvsvknjyK2wBRQyT1KvQiy8T/Ymvci
 fgvwib0QwNj9fDik6dLr3UY=
 -----END PRIVATE KEY-----`;
 
-export const publicKey = `-----BEGIN PUBLIC KEY-----
+export const publicKeyB = `-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAygn/9Uwwro9yAcvS0+Cv
 szS32yeG5KaikLVYuB4aTaHI4CyuPNUQUiTDyUy0xHkqTByKQALNlMMuWT91gcQ3
 K15yQ17MYAUS8TIBlJgUXRPpy1LJCFupgpQ4e0kRXKVxzMJ6Nmqgtt8nYtAG01ez
