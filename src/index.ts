@@ -21,7 +21,6 @@ app.use(async (ctx, next) => {
     };
   }
 });
-
 AppDataSource.initialize()
   .then(() => {
     console.log('数据库连接成功');

@@ -1,5 +1,16 @@
 const path = require('path');
 const TerserPlugin = require('terser-webpack-plugin');
+// 获取entities下的所有文件名（除了index.ts），并用数组形式返回
+const entities = require('glob').sync('./src/entities/*.ts', {
+  ignore: ['./src/entities/index.ts'],
+}).map(fullPath => {
+  fullPath.replace('.ts', '')
+  const relative = path.relative('src/entities', fullPath);
+  const element = relative.replace('.ts', '');
+  return element;
+});
+console.log('保留实体类名，避免反射元数据失效entities:', entities);
+
 
 module.exports = {
   entry: './src/index.ts',
@@ -36,7 +47,7 @@ module.exports = {
       new TerserPlugin({
         terserOptions: {
           mangle: {
-            reserved: ['User', 'Device'], // 保留实体类名，避免反射元数据失效
+            reserved: entities, // 保留实体类名，避免反射元数据失效
           },
           compress: {
             // drop_console: true,    // 去除console.log

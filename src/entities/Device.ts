@@ -17,13 +17,13 @@ export class Device {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true })
+  @Column()
   bios_sn: string;
 
-  @Column({ unique: true })
+  @Column()
   system_sn: string;
 
-  @Column({ unique: true })
+  @Column()
   device_uuid: string;
 
   @ManyToOne(() => User, (user) => user.devices)

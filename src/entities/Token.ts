@@ -31,7 +31,7 @@ export class Token {
   })
   last_login_time?: Date;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamp', nullable: true })
   expire_time: Date;
 
   @CreateDateColumn({ type: 'timestamp' })

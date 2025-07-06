@@ -19,37 +19,39 @@ export class User {
 
   @Column({
     type: 'varchar',
-    // unique: true,
+    unique: true,
     nullable: false,
-    default: () => 'UUID()',
   })
   user_id: string; // UUID，业务传参用
 
   @Column({ unique: true })
-  username: string;
+  userAccount: string; // 账号，唯一
 
   @Column()
-  password: string;
+  password: string; // 密码
 
-  @Column({default: false})
-  permission: boolean;
+  @Column({ default: false })
+  permission: boolean; // 是否有权限
+
+  @Column({ type: 'timestamp', nullable: true })
+  trial_time?: Date; // 试用时间，可手动设置，默认 null
 
   @OneToMany(() => Device, (device) => device.user)
-  devices: Device[];
+  devices: Device[]; // 设备
 
   @OneToMany(() => Token, (token) => token.user)
-  tokens: Token[];
+  tokens: Token[]; // token
 
   @CreateDateColumn({ type: 'timestamp' })
-  create_time?: Date;
+  create_time?: Date; // 创建时间
 
   @UpdateDateColumn({ type: 'timestamp' })
-  update_time?: Date;
+  update_time?: Date; // 更新时间
 
   @DeleteDateColumn({ type: 'timestamp' })
-  delete_time?: Date;
+  delete_time?: Date; // 删除时间
 
-  @BeforeInsert()
+  @BeforeInsert() // 插入前生成UUID
   generateUUID() {
     if (!this.user_id) {
       this.user_id = uuidv4();

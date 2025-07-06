@@ -11,5 +11,6 @@
     "emitDecoratorMetadata": true,
     "forceConsistentCasingInFileNames": true,
     "strictPropertyInitialization": false
-  }
+  },
+  "exclude": ["./conf_tools"]
 }
