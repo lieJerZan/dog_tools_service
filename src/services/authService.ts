@@ -12,74 +12,13 @@ import {
   TRIAL_TIME,
 } from '../constants/codeConst';
 import {
-  modifyPermissionParams,
   userParams,
-  toolVersion,
   checkDeviceParams,
   logoutParams,
 } from '../constants/interface';
 import { errorHandler } from '../utils/index';
 
 const saltRounds = 10; // 加密盐
-
-// 更新工具版本信息
-export const updateToolVersion = async ({
-  version,
-  platform = 'tools',
-  force_update,
-  update_description,
-}: toolVersion) => {
-  try {
-    // 参数校验，版本号不能为空
-    if (!version || !update_description) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR_TOOLS_ERR,
-        message: '工具版本号或描述不能为空',
-        data: null,
-      };
-    }
-
-    const appVersionRepository = AppDataSource.getRepository(AppVersion); // 实例化AppVersion实体
-    // 判断版本信息是否重复了
-    const existingAppVersion = await appVersionRepository.findOne({
-      where: {
-        version,
-        platform,
-      },
-    });
-    if (existingAppVersion) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR_TOOLS_REPEAT,
-        message: '当前平台工具版本信息已存在',
-        data: null,
-      };
-    }
-    // 写入数据库
-    const newAppVersion = appVersionRepository.create({
-      version,
-      platform,
-      force_update,
-      update_description,
-    });
-    await appVersionRepository.save(newAppVersion);
-    return {
-      code: CODE_STATUS.SUCCESS,
-      message: '更新工具版本信息成功',
-      data: {
-        version,
-        platform,
-        force_update,
-        update_description,
-      },
-    };
-  } catch (error) {
-    return {
-      code: CODE_STATUS.SYSTEM_ERROR,
-      message: `更新工具版本信息失败: ${errorHandler(error)}`,
-      data: null,
-    };
-  }
-};
 
 // 注册函数
 export const register = async ({
@@ -103,6 +42,19 @@ export const register = async ({
       };
     }
 
+    // 账号或密码长度不能超过15
+    if (
+      userAccount.length > 15 ||
+      userAccount.length < 5 ||
+      password.length > 15 ||
+      password.length < 5
+    ) {
+      return {
+        code: CODE_STATUS.PARAM_ERROR_USER,
+        message: '用户名或密码长度需要在5-15位之间',
+      };
+    }
+
     if (!bios_sn && !system_sn && !device_uuid) {
       return {
         code: CODE_STATUS.PARAM_ERROR_DEVICE,
@@ -115,7 +67,9 @@ export const register = async ({
     const deviceRepository = queryRunner.manager.getRepository(Device);
 
     // 2. 检查用户是否已存在
-    const existingUser = await userRepository.findOne({ where: { userAccount } });
+    const existingUser = await userRepository.findOne({
+      where: { userAccount },
+    });
     if (existingUser) {
       await queryRunner.rollbackTransaction();
       return {
@@ -160,7 +114,7 @@ export const register = async ({
 
     // 6. 所有成功，提交事务
     await queryRunner.commitTransaction();
-    
+
     return {
       code: CODE_STATUS.SUCCESS,
       message: '注册成功',
@@ -187,57 +141,6 @@ export const register = async ({
   }
 };
 
-// 修改用户使用权限
-export const modifyPermission = async ({
-  user_id,
-  permission,
-  userAccount,
-}: modifyPermissionParams) => {
-  try {
-    // 用户id和用户账号都为空了
-    if (!user_id && !userAccount) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR,
-        message: '用户ID或用户账号不能都为空',
-      };
-    }
-
-    // 权限参数错误，需要为boolean类型
-    if (typeof permission !== 'boolean') {
-      return { code: CODE_STATUS.PARAM_ERROR, message: '权限参数错误' };
-    }
-
-    const userRepository = AppDataSource.getRepository(User); // 实例化User实体
-    // 通过user_id或userAccount查找用户
-    const existingUser = await userRepository.findOne({
-      where: [{ user_id }, { userAccount }],
-    });
-
-    // 用户不存在
-    if (!existingUser) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR_USER_NOT_EXIST,
-        message: '用户不存在',
-        data: null,
-      };
-    }
-    // 修改该用户权限内容
-    existingUser.permission = permission;
-    await userRepository.save(existingUser);
-    return {
-      code: CODE_STATUS.SUCCESS,
-      message: '修改权限成功',
-      data: null,
-    };
-  } catch (error) {
-    return {
-      code: CODE_STATUS.SYSTEM_ERROR,
-      message: `修改权限失败: ${errorHandler(error)}`,
-      data: null,
-    };
-  }
-};
-
 // 登录函数
 export const login = async ({
   userAccount,
@@ -253,6 +156,19 @@ export const login = async ({
       return {
         code: CODE_STATUS.PARAM_ERROR_USER,
         message: '用户名或密码不能为空',
+      };
+    }
+
+    // 账号或密码长度不能超过15
+    if (
+      userAccount.length > 15 ||
+      userAccount.length < 5 ||
+      password.length > 15 ||
+      password.length < 5
+    ) {
+      return {
+        code: CODE_STATUS.PARAM_ERROR_USER,
+        message: '用户名或密码长度需要在5-15位之间',
       };
     }
 
@@ -293,6 +209,19 @@ export const login = async ({
       };
     }
 
+    // 判断如果试用时间比服务器的时间要前，返回异常
+    if (
+      !user.permission &&
+      user.trial_time &&
+      user.trial_time.getTime() < Date.now()
+    ) {
+      return {
+        code: CODE_STATUS.PARAM_ERROR_TRIAL_EXPIRE,
+        message: '试用时间已过，请联系管理员购买正版使用',
+        data: null,
+      };
+    }
+
     // 检索到用户后，检查信息是否在列表里
     let device: Device | null | undefined = user.devices.find(
       (device) =>
@@ -328,7 +257,7 @@ export const login = async ({
             data: null,
           };
         }
-    
+
         const newDevice = deviceRepository.create({
           bios_sn,
           system_sn,
@@ -374,7 +303,6 @@ export const login = async ({
       last_login_time: new Date(Date.now()), // 记录登录时间
     });
     await tokenRepository.save(newToken);
-
     // 如果当前用户没有试用时间&&没有权益，新增一个试用时间
     if (!user.trial_time && !user.permission) {
       user.trial_time = new Date(Date.now() + TRIAL_TIME * 1000); // 设置试用时间
@@ -541,9 +469,11 @@ export async function checkStatus({
       data: {
         userAccount: tokenEntity.user.userAccount,
         permission: tokenEntity.user.permission,
-        trial_time: tokenEntity.user.trial_time,
+        trial_time: tokenEntity.user.trial_time
+          ? tokenEntity.user.trial_time.getTime()
+          : null,
         token: tokenEntity.token,
-        expire_time: tokenEntity.expire_time.getTime,
+        expire_time: tokenEntity.expire_time.getTime(),
         bios_sn: tokenEntity.device.bios_sn,
         system_sn: tokenEntity.device.system_sn,
         device_uuid: tokenEntity.device.device_uuid,
@@ -556,66 +486,6 @@ export async function checkStatus({
     return {
       code: CODE_STATUS.SYSTEM_ERROR,
       message: `检测设备状态失败: ${errorHandler(error)}`,
-      data: null,
-    };
-  }
-}
-
-// 注销账户
-export async function logoutOfAccount({
-  user_id,
-  userAccount,
-}: modifyPermissionParams) {
-  try {
-    // 用户id和用户账号都为空了
-    if (!user_id && !userAccount) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR,
-        message: '用户ID或用户账号不能都为空',
-      };
-    }
-
-    const userRepository = AppDataSource.getRepository(User); // 实例化User实体
-    // 通过user_id或userAccount查找用户
-    const existingUser = await userRepository.findOne({
-      where: [{ user_id }, { userAccount }],
-    });
-
-    // 用户不存在
-    if (!existingUser) {
-      return {
-        code: CODE_STATUS.PARAM_ERROR_USER_NOT_EXIST,
-        message: '用户不存在',
-        data: null,
-      };
-    }
-    // 删除该用户所有token
-    const tokenRepository = AppDataSource.getRepository(Token); // 实例化Token实体
-    const tokens = await tokenRepository.find({
-      where: {
-        user: { id: existingUser.id },
-      },
-    });
-    await tokenRepository.remove(tokens);
-    // 删除该用户所有设备
-    const deviceRepository = AppDataSource.getRepository(Device); // 实例化Device实体
-    const devices = await deviceRepository.find({
-      where: {
-        user: { id: existingUser.id },
-      },
-    });
-    await deviceRepository.remove(devices);
-    // 删除该用户
-    await userRepository.remove(existingUser);
-    return {
-      code: CODE_STATUS.SUCCESS,
-      message: '注销成功',
-      data: null,
-    };
-  } catch (error) {
-    return {
-      code: CODE_STATUS.SYSTEM_ERROR,
-      message: `注销失败: ${errorHandler(error)}`,
       data: null,
     };
   }
