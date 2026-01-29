@@ -8,7 +8,7 @@ import { Token } from '../entities/Token';
 import { AppVersion } from '../entities/AppVersion';
 import { v4 as uuidv4 } from 'uuid';
 import { CODE_STATUS } from '../constants/codeConst';
-import { modifyPermissionParams, toolVersion } from '../constants/interface';
+import { modifyPermissionParams, toolVersion, modifyPassword } from '../constants/interface';
 import { errorHandler } from '../utils/index';
 
 const saltRounds = 10; // 加密盐
@@ -178,6 +178,53 @@ export async function logoutOfAccount({
     return {
       code: CODE_STATUS.SYSTEM_ERROR,
       message: `注销失败: ${errorHandler(error)}`,
+      data: null,
+    };
+  }
+}
+
+// 修改用户密码
+export const modifyPasswordHandle = async ({
+  userAccount,
+  password,
+}: modifyPassword) => {
+  try {
+    // 用户账号或密码为空
+    if (!userAccount || !password) {
+      return {
+        code: CODE_STATUS.PARAM_ERROR,
+        message: '用户账号或密码不能为空',
+        data: null,
+      };
+    }
+    // 实例化User实体
+    const userRepository = AppDataSource.getRepository(User);
+    // 通过userAccount查找用户
+    const existingUser = await userRepository.findOne({
+      where: {
+        userAccount,
+      },
+    });
+    // 用户不存在
+    if (!existingUser) {
+      return {
+        code: CODE_STATUS.PARAM_ERROR_USER_NOT_EXIST,
+        message: '用户不存在',
+        data: null,
+      };
+    }
+    // 更新用户密码
+    existingUser.password = await bcrypt.hash(password, saltRounds);
+    await userRepository.save(existingUser);
+    return {
+      code: CODE_STATUS.SUCCESS,
+      message: '修改密码成功',
+      data: null,
+    };
+  } catch (error) {
+    return {
+      code: CODE_STATUS.SYSTEM_ERROR,
+      message: `修改密码失败: ${errorHandler(error)}`,
       data: null,
     };
   }

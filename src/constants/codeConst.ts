@@ -12,6 +12,7 @@ export const CODE_STATUS = {
   PARAM_ERROR_TOOLS_ERR: 10031, // 工具版本信息错误
   PARAM_ERROR_TOOLS_REPEAT: 10032, // 工具版本信息重复
   USER_NOT_LOGIN: 1004, // 用户未登录
+  ADMIN_USER_NOT_LOGIN: 10041, // 管理员用户未登录
   NO_PERMISSION: 1005, // 无操作权限
   SYSTEM_ERROR: 3001, // 系统内部错误
   DB_CONNECT_ERROR: 3002, // 数据库连接失败
@@ -27,6 +28,6 @@ export const DEVICE_LIMIT = 1; // 设备数量限制
 
 export const USER_LOGIN_EXPIRE_TIME = 60 * 60 * 24 * 15; // 用户登录过期时间，单位：秒(暂时设定为15天)
 
-export const TRIAL_TIME = 60 * 60 * 24 * 2; // 用户试用时间，单位：秒(暂时设定为2天)
+export const TRIAL_TIME = 60 * 60 * 24 * 5; // 用户试用时间，单位：秒(暂时设定为5天)
 
 export const AES_MODE = 'aes-256-cbc'; // aes加密方式

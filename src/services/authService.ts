@@ -217,7 +217,7 @@ export const login = async ({
     ) {
       return {
         code: CODE_STATUS.PARAM_ERROR_TRIAL_EXPIRE,
-        message: '试用时间已过，请联系管理员购买正版使用',
+        message: '试用结束，仅需68元即可开通永久会员。请联系管理员购买，管理员微信在登录注册界面点击《管理员微信》按钮会自动复制，或您手动输入：LuvDumplingForever，添加管理员微信！您的支持是我更新维护下去的动力。',
         data: null,
       };
     }
@@ -303,8 +303,8 @@ export const login = async ({
       last_login_time: new Date(Date.now()), // 记录登录时间
     });
     await tokenRepository.save(newToken);
-    // 如果当前用户没有试用时间&&没有权益，新增一个试用时间
-    if (!user.trial_time && !user.permission) {
+    // 如果当前用户没有试用时间，新增一个试用时间
+    if (!user.trial_time) {
       user.trial_time = new Date(Date.now() + TRIAL_TIME * 1000); // 设置试用时间
       await userRepository.save(user);
     }
@@ -434,12 +434,11 @@ export async function checkStatus({
     // 如果没有权益，判断试用时间是否过了
     if (!tokenEntity.user.permission && tokenEntity.user.trial_time) {
       const currentTime = new Date().getTime();
-      const timeDifference =
-        currentTime - tokenEntity.user.trial_time.getTime();
-      if (timeDifference > TRIAL_TIME * 1000) {
+      const timeDifference = tokenEntity.user.trial_time.getTime() - currentTime;
+      if (timeDifference < 0) {
         return {
           code: CODE_STATUS.PARAM_ERROR_TRIAL_EXPIRE,
-          message: '试用时间已过，请联系管理员购买正版使用',
+          message: '试用结束，仅需68元即可开通永久会员。请联系管理员购买，管理员微信在登录注册界面点击《管理员微信》按钮会自动复制，或您手动输入：LuvDumplingForever，添加管理员微信！您的支持是我更新维护下去的动力。',
           data: null,
         };
       }

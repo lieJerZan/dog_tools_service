@@ -6,7 +6,7 @@ import { CODE_STATUS } from '../constants/codeConst';
 export const checkAdminToken = async (token: string | undefined) => {
   if (!token) {
     return {
-      code: CODE_STATUS.USER_NOT_LOGIN,
+      code: CODE_STATUS.ADMIN_USER_NOT_LOGIN,
       message: '管理员未登录，请登录',
       data: null,
     };
@@ -19,7 +19,7 @@ export const checkAdminToken = async (token: string | undefined) => {
   // 判断管理员token是否存在
   if (!adminToken) {
     return {
-      code: CODE_STATUS.NO_PERMISSION,
+      code: CODE_STATUS.ADMIN_USER_NOT_LOGIN,
       message: '无操作权限，请登录',
       data: null,
     };
@@ -29,7 +29,7 @@ export const checkAdminToken = async (token: string | undefined) => {
     // 管理员token过期，删除token
     await AppDataSource.getRepository(AdminToken).delete(adminToken.id);
     return {
-      code: CODE_STATUS.NO_PERMISSION,
+      code: CODE_STATUS.ADMIN_USER_NOT_LOGIN,
       message: '无操作权限，请登录',
       data: null,
     };

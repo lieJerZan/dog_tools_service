@@ -40,6 +40,14 @@ interface modifyPermissionParams {
   token?: string; // 登录token
 }
 
+// 修改用户密码
+interface modifyPassword {
+  userAccount: string; // 用户账号
+  password: string; // 新密码
+  timestamp?: string; // 时间戳
+  token?: string; // 登录token
+}
+
 // 退出登录参数结构
 interface logoutParams {
   token: string; // 登录token
@@ -82,6 +90,7 @@ export {
   userParams,
   paramsEncrypt,
   modifyPermissionParams,
+  modifyPassword,
   toolVersion,
   responseData,
   checkDeviceParams,

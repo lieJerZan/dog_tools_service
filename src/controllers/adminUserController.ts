@@ -7,11 +7,13 @@ import {
   logoutOfAccount,
   modifyPermission,
   updateToolVersion,
+  modifyPasswordHandle,
 } from '../services/adminService';
 import { checkAdminToken } from '../services/commonService';
 import Router from '@koa/router';
 import {
   modifyPermissionParams,
+  modifyPassword,
   toolVersion,
   adminParams,
   deviceParams,
@@ -48,6 +50,18 @@ adminUserRouter.post(`${prefix}/modify_permission/1.0.0`, async (ctx) => {
     return;
   }
   ctx.body = await modifyPermission({ user_id, permission, userAccount });
+});
+
+// 修改指定用户密码
+adminUserRouter.post(`${prefix}/modify_password/1.0.0`, async (ctx) => {
+  const { userAccount, password, token } = ctx.request
+    .body as modifyPassword;
+  const tokenResult = await checkAdminToken(token);
+  if (tokenResult.code !== CODE_STATUS.SUCCESS) {
+    ctx.body = tokenResult;
+    return;
+  }
+  ctx.body = await modifyPasswordHandle({ userAccount, password });
 });
 
 // 注销指定用户操作
